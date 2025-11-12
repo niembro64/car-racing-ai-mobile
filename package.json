@@ -3,16 +3,25 @@
   "version": "1.0.0",
   "main": "index.ts",
   "scripts": {
+    "build:web": "cd ../car-racing-ai && npm run build && cd ../car-racing-ai-mobile && node scripts/make-manifest.mjs && npm run copy:assets && npm run inline:assets",
+    "copy:assets": "rm -rf assets/game && mkdir -p assets/game && cp -r ../car-racing-ai/dist/* assets/game/ && cd assets/game/assets && for f in *.js *.css; do [ -f \"$f\" ] && cp \"$f\" \"$f.txt\"; done && cd ../../..",
+    "inline:assets": "node scripts/inline-assets.mjs",
+    "prebuild": "npm run build:web",
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "npm run build:web && expo run:android",
+    "ios": "npm run build:web && expo run:ios",
     "web": "expo start --web"
   },
   "dependencies": {
     "expo": "~54.0.23",
+    "expo-asset": "^12.0.9",
+    "expo-file-system": "^19.0.17",
+    "expo-keep-awake": "^15.0.7",
+    "expo-screen-orientation": "^9.0.7",
     "expo-status-bar": "~3.0.8",
     "react": "19.1.0",
-    "react-native": "0.81.5"
+    "react-native": "0.81.5",
+    "react-native-webview": "^13.16.0"
   },
   "devDependencies": {
     "@types/react": "~19.1.0",
