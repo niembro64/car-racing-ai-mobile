@@ -104,7 +104,8 @@ function getAssetModule(relativePath: string): any {
     'index.html': require('../../assets/game/index.html'),
     'asset-manifest.json': require('../../assets/game/asset-manifest.json'),
     // Load .txt version of JS file which can be treated as asset
-    'assets/index-DncCkJ2s.js': require('../../assets/game/assets/index-DncCkJ2s.js.txt'),
+    'assets/index-697VrIl3.js': require('../../assets/game/assets/index-697VrIl3.js.txt'),
+    'assets/index-BeX_dBeK.css': require('../../assets/game/assets/index-BeX_dBeK.css.txt'),
   };
 
   return assetMap[relativePath] || null;

@@ -18,8 +18,6 @@ npm run android
 
 **Do NOT use** `npm start` then scan the QR code in Expo Go - the orientation lock won't work.
 
-See [SETUP.md](./SETUP.md) for detailed instructions.
-
 ## Features
 
 - **100% Offline**: All game assets bundled in the app, no network requests
@@ -36,9 +34,9 @@ See [SETUP.md](./SETUP.md) for detailed instructions.
 
 - Node.js 18+ (Node 20+ recommended for React Native 0.81+)
 - npm or yarn
-- Expo CLI (`npm install -g expo-cli`)
-- For iOS: Xcode and iOS Simulator
+- For iOS: Xcode and iOS Simulator (Mac only)
 - For Android: Android Studio and Android SDK
+- **Important**: You need the Vue game project (`car-racing-ai`) in the parent directory
 
 ## Project Structure
 
@@ -50,14 +48,48 @@ See [SETUP.md](./SETUP.md) for detailed instructions.
 
 ## Installation
 
-1. Clone the repository and navigate to the mobile app:
+### First Time Setup (Important!)
+
+1. **Clone both repositories** (the Vue game and this mobile wrapper):
+
+```bash
+# Parent directory structure should be:
+# /parent
+#   /car-racing-ai              # Vue game
+#   /car-racing-ai-mobile       # This React Native app
+```
+
+2. **Install dependencies for the mobile app**:
 
 ```bash
 cd car-racing-ai-mobile
 npm install
 ```
 
-2. The web game assets will be automatically built and copied on first `npm start`.
+3. **Build the web game assets** (REQUIRED before first run):
+
+```bash
+npm run build:web
+```
+
+This command will:
+- Build the Vue game in `../car-racing-ai/dist`
+- Generate an asset manifest with file hashes
+- Copy all assets to `assets/game/` in the mobile app
+- Inline the assets into the HTML file
+
+### Windows/WSL Users
+
+If you're on Windows using WSL, you may encounter permission issues with `npm install`. Run npm commands from PowerShell or Windows Command Prompt instead:
+
+```powershell
+# From Windows PowerShell (not WSL)
+cd C:\Users\YourName\Code\car-racing-ai-mobile
+npm install
+npm run build:web
+```
+
+You can still run the actual React Native commands from either environment.
 
 ## Building the Web Game
 
@@ -75,16 +107,35 @@ This command:
 
 ## Running the App
 
-### Recommended: Development Build (with Landscape Lock)
+### Quick Start: Using Expo Go (No Xcode Required!)
 
-For the full experience with landscape orientation lock:
+**You can run this app without Xcode or Android Studio using Expo Go:**
 
-**iOS:**
+1. Install Expo Go on your phone:
+   - [iOS App Store](https://apps.apple.com/app/expo-go/id982107779)
+   - [Android Play Store](https://play.google.com/store/apps/details?id=host.exp.exponent)
+
+2. Start the development server:
+```bash
+npm start
+```
+
+3. Scan the QR code with:
+   - **iOS**: Use the Camera app
+   - **Android**: Use the Expo Go app
+
+**Note:** The orientation lock won't work in Expo Go (it requires native code), but the game will function perfectly. Just rotate your device to portrait orientation manually.
+
+### Advanced: Development Build (with Portrait Lock)
+
+If you want the orientation lock to work automatically, you'll need to create a development build:
+
+**iOS (requires Mac with Xcode):**
 ```bash
 npm run ios
 ```
 
-**Android:**
+**Android (requires Android Studio):**
 ```bash
 npm run android
 ```
@@ -93,19 +144,7 @@ These commands will:
 1. Automatically build the web game assets
 2. Generate native iOS/Android projects
 3. Install the app on simulator/emulator
-4. Enable landscape orientation lock
-
-### Alternative: Expo Go (Portrait Mode Only)
-
-If you just want to quickly test without orientation lock:
-
-```bash
-npm start
-# Then press 'i' for iOS or 'a' for Android
-# Or scan QR code with Expo Go app
-```
-
-**Note:** The game will be in portrait mode. Manually rotate your device to landscape for proper gameplay.
+4. Enable portrait orientation lock
 
 ## How It Works
 
@@ -194,11 +233,11 @@ You can extend this with custom message types for:
 
 ### Orientation Lock
 
-The app locks to landscape mode using `expo-screen-orientation`:
+The app locks to portrait mode using `expo-screen-orientation`:
 
 ```typescript
 await ScreenOrientation.lockAsync(
-  ScreenOrientation.OrientationLock.LANDSCAPE
+  ScreenOrientation.OrientationLock.PORTRAIT_UP
 );
 ```
 
@@ -276,7 +315,7 @@ Key settings:
 ```json
 {
   "expo": {
-    "orientation": "landscape",
+    "orientation": "portrait",
     "assetBundlePatterns": ["assets/**"],
     "ios": {
       "requiresFullScreen": true,
@@ -308,11 +347,45 @@ Update `bundleIdentifier` and `package` with your own identifiers before buildin
 
 ## Troubleshooting
 
+### Assets not found error on first run (Windows)
+
+If you see errors like:
+```
+Unable to resolve "../../assets/game/asset-manifest.json"
+ENOENT: no such file or directory, scandir 'C:\Users\...\assets\images'
+```
+
+**Solution**: You need to build the web game assets first:
+```bash
+npm run build:web
+```
+
+This creates:
+- `assets/game/` directory with all game files
+- `assets/images/` directory (placeholder for future use)
+
+### Package version warnings
+
+You may see warnings about package versions (e.g., `react-native-webview@13.16.0 - expected version: 13.15.0`). These are usually safe to ignore unless you encounter specific compatibility issues.
+
+### WSL permission issues with npm
+
+If you're on Windows and get `EACCES: permission denied` errors when running npm commands in WSL:
+
+**Solution**: Run npm commands from PowerShell or Command Prompt instead:
+```powershell
+# Use Windows PowerShell, not WSL
+cd C:\Users\YourName\Code\car-racing-ai-mobile
+npm install
+npm run build:web
+```
+
 ### WebView shows blank screen
 
 - Check that assets were copied correctly to the document directory
 - Look for errors in the console
 - Verify the game's index.html has relative paths (no absolute URLs)
+- Ensure you ran `npm run build:web` before starting the app
 
 ### Game doesn't load offline
 

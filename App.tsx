@@ -170,6 +170,50 @@ export default function App() {
   // Injected JavaScript to disable scrolling and handle touch events
   const injectedJavaScript = `
     (function() {
+      // Execute the Vue code from the script tag
+      // iOS WKWebView doesn't execute inline scripts from file:// URLs
+      try {
+        window.ReactNativeWebView.postMessage(JSON.stringify({
+          type: 'DEBUG',
+          message: 'InjectedJS: Looking for vue-code script tag'
+        }));
+
+        const vueCodeElement = document.getElementById('vue-code');
+        if (vueCodeElement) {
+          window.ReactNativeWebView.postMessage(JSON.stringify({
+            type: 'DEBUG',
+            message: 'InjectedJS: Found vue-code, decoding...'
+          }));
+
+          // Decode base64
+          const base64Code = vueCodeElement.value || vueCodeElement.textContent;
+          const vueCode = atob(base64Code);
+
+          window.ReactNativeWebView.postMessage(JSON.stringify({
+            type: 'DEBUG',
+            message: 'InjectedJS: Decoded, executing ' + vueCode.length + ' chars...'
+          }));
+
+          eval(vueCode);
+
+          window.ReactNativeWebView.postMessage(JSON.stringify({
+            type: 'DEBUG',
+            message: 'InjectedJS: Vue code executed via eval'
+          }));
+        } else {
+          window.ReactNativeWebView.postMessage(JSON.stringify({
+            type: 'ERROR',
+            message: 'InjectedJS: vue-code script tag not found!'
+          }));
+        }
+      } catch(e) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({
+          type: 'ERROR',
+          message: 'InjectedJS error: ' + e.message,
+          stack: e.stack
+        }));
+      }
+
       // Disable scrolling and overscroll
       document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
