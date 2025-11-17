@@ -168,9 +168,15 @@ if (document.readyState === 'loading') {
 
   // Add inlined CSS to head (before </head>)
   if (cssContent) {
+    // Add emoji font support to all font-family declarations
+    const cssWithEmoji = cssContent.replace(
+      /font-family:Courier New,Courier,monospace/g,
+      'font-family:Courier New,Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'
+    );
+
     html = html.replace(
       '</head>',
-      `  <style>\n${cssContent}\n  </style>\n  </head>`
+      `  <style>\n${cssWithEmoji}\n  </style>\n  </head>`
     );
   }
 
